@@ -53,7 +53,8 @@ findStore().then((base) => fetch(base)).then((answer) => (answer.ok ? answer.jso
     chat: card.whatsApp || OFFICE.chat,
     call: profile.contactPhone || OFFICE.call,
     mail: OFFICE.mail,
-    place: [profile.address, profile.city, profile.governorate].filter(Boolean).join("، ") || OFFICE.place,
+    // The profile keeps the governorate as a code; its name is in the place.
+    place: [...new Set([profile.address, profile.city || card.place?.nameAr, card.place?.governorateNameAr])].filter(Boolean).join("، ") || OFFICE.place,
     hours: profile.hours || OFFICE.hours,
   });
   // A greeting or a day's card the office planned in its calendar.

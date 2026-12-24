@@ -5,7 +5,7 @@ const { chromium } = require("playwright"), http = require("http"), fs = require
 const ROOT = path.join(__dirname, ".."), OUT = process.env.OUT || fs.mkdtempSync(path.join(require("os").tmpdir(), "site-check-"));
 const types = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".jpg": "image/jpeg", ".png": "image/png", ".woff2": "font/woff2", ".webp": "image/webp" };
 let mode = "full", got = [];
-const card = { slug: "office", name: "x", whatsApp: "967700000000", profile: { contactPhone: "0700 000 000", city: "المدينة", address: "شارع الاختبار", hours: "السبت إلى الخميس، ٨ صباحاً إلى ٤ عصراً" }, theme: { announcement: { title: "اليوم العالمي للمحاسبة", body: "كل عام وأنتم بخير" } } };
+const card = { slug: "office", name: "x", whatsApp: "967700000000", profile: { contactPhone: "0700 000 000", governorate: "YE-AD", city: "المدينة", address: "شارع الاختبار", hours: "السبت إلى الخميس، ٨ صباحاً إلى ٤ عصراً" }, place: { nameAr: "المدينة", governorateNameAr: "المحافظة" }, theme: { announcement: { title: "اليوم العالمي للمحاسبة", body: "كل عام وأنتم بخير" } } };
 const server = http.createServer((q, r) => {
   const url = new URL(q.url, "http://x"), json = (s, b) => { r.writeHead(s, { "Content-Type": "application/json" }); r.end(b === undefined ? "" : JSON.stringify(b)); };
   if (url.pathname.startsWith("/api/")) {
@@ -74,6 +74,7 @@ const measure = () => {
     await page.locator("details summary").nth(1).tap(); await page.locator('[data-service="المراجعة والتدقيق"]').tap(); await page.waitForTimeout(200);
     check(await page.locator('input[value="المراجعة والتدقيق"]').isChecked(), "asking about a service chooses it in the form"); await page.locator("#name").scrollIntoViewIfNeeded(); await page.waitForTimeout(200); check(await away(), "bar leaves the form alone");
     const hrefs = await page.locator("#bar a").evaluateAll((a) => a.map((x) => x.getAttribute("href"))); check(hrefs.join() === "tel:0700000000,https://wa.me/967700000000,#contact", "bar calls and chats with the panel's numbers", hrefs.join());
+    check((await page.locator('[data-text="place"]').innerText()) === "شارع الاختبار، المدينة، المحافظة", "the address is in words, with no code");
     check((await page.locator("#today").innerText()).includes("اليوم العالمي للمحاسبة"), "the day's greeting shows");
     await page.locator("#name").fill("سالم"); await page.locator("#phone").fill("٠٧٠٠١١١٢٢٢"); await page.locator("#message").fill("أحتاج مراجعة سنوية"); await page.screenshot({ path: `${OUT}/form.png` });
     await page.reload(); check(await page.locator("#message").inputValue() === "أحتاج مراجعة سنوية" && await page.locator('input[value="المراجعة والتدقيق"]').isChecked(), "what was typed survives a reload");
